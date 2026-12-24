@@ -1,0 +1,41 @@
+import QtQuick
+import QtQuick.Controls as QQC2
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+
+Kirigami.FormLayout {
+    id: root
+    twinFormLayouts: parentLayout
+    property alias formLayout: root
+
+    property alias cfg_Spin: spin.value
+    property alias cfg_Inclination: incl.value
+    property alias cfg_Roll: roll.value
+    property alias cfg_Temperature: temp.value
+    property alias cfg_Speed: speed.value
+    property alias cfg_Exposure: expo.value
+    property alias cfg_ShiftX: sx.value
+    property alias cfg_ShiftY: sy.value
+    property alias cfg_Fps: fps.value
+    property alias cfg_PauseWhenCovered: pause.checked
+
+    component Slide: RowLayout {
+        property alias value: s.value
+        property alias from: s.from
+        property alias to: s.to
+        property int digits: 0
+        property string unit: ""
+        QQC2.Slider { id: s; Layout.preferredWidth: Kirigami.Units.gridUnit * 14 }
+        QQC2.Label { text: s.value.toFixed(parent.digits) + parent.unit; Layout.preferredWidth: Kirigami.Units.gridUnit * 4 }
+    }
+    Slide { id: spin; Kirigami.FormData.label: "Spin (1 = maximum):"; from: 0.01; to: 0.998; digits: 2 }
+    Slide { id: incl; Kirigami.FormData.label: "View angle (90 = edge-on):"; from: 5; to: 89; unit: "°" }
+    Slide { id: roll; Kirigami.FormData.label: "Tilt:"; from: -90; to: 90; unit: "°" }
+    Slide { id: temp; Kirigami.FormData.label: "Peak gas temperature:"; from: 3000; to: 20000; unit: " K" }
+    Slide { id: expo; Kirigami.FormData.label: "Brightness:"; from: 0.1; to: 4; digits: 1 }
+    Slide { id: speed; Kirigami.FormData.label: "Speed:"; from: 0; to: 10; digits: 1 }
+    Slide { id: sx; Kirigami.FormData.label: "Move left / right:"; from: -0.8; to: 0.8; digits: 2 }
+    Slide { id: sy; Kirigami.FormData.label: "Move down / up:"; from: -0.5; to: 0.5; digits: 2 }
+    QQC2.SpinBox { id: fps; Kirigami.FormData.label: "Frames per second:"; from: 5; to: 120 }
+    QQC2.CheckBox { id: pause; text: "Pause behind maximized or full-screen windows" }
+}

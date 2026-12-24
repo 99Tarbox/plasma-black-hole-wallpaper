@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Description": "Ray-traced rotating (Kerr) black hole with an animated accretion disk",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "local.blackhole",
+        "License": "GPL-2.0-or-later",
+        "Name": "Black Hole",
+        "Version": "1.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
