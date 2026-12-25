@@ -13,6 +13,8 @@
     <entry name="ShiftX" type="Double"><default>0</default></entry>
     <entry name="ShiftY" type="Double"><default>0</default></entry>
     <entry name="Fps" type="Int"><default>30</default></entry>
+    <!-- 0 = not chosen yet, ask; 1 = high, 2 = medium, 3 = light -->
+    <entry name="Quality" type="Int"><default>0</default></entry>
     <entry name="PauseWhenCovered" type="Bool"><default>true</default></entry>
     <!-- 0 = full-screen window here, 1 = maximized or full-screen window here, 2 = any window has focus -->
     <entry name="PauseMode" type="Int"><default>1</default></entry>

@@ -5,7 +5,7 @@ import org.kde.taskmanager as TaskManager
 WallpaperItem {
     id: root
     property bool covered: false
-    Component.onCompleted: console.warn("Black Hole wallpaper 1.3 loaded")
+    Component.onCompleted: console.warn("Black Hole wallpaper 1.4 loaded")
 
     Rectangle { anchors.fill: parent; color: "black" }
     BlackHole {
@@ -21,7 +21,26 @@ WallpaperItem {
         shiftX: root.configuration.ShiftX
         shiftY: root.configuration.ShiftY
         fps: root.configuration.Fps
+        quality: root.configuration.Quality
+        hold: root.asking
         running: !(root.covered && root.configuration.PauseWhenCovered)
+    }
+
+    // First start: ask before drawing. Only on the desktop: the lock screen uses the suggested quality.
+    property bool dismissed: false
+    property bool waited: false
+    readonly property bool asking: root.configuration.Quality === 0 && !dismissed && Qt.application.name === "plasmashell"
+    Timer { id: patience; interval: 5000; running: root.asking; onTriggered: root.waited = true }      // ask anyway if the speed test never answers
+    Loader {
+        active: root.asking && (hole.suggested > 0 || root.waited)
+        source: "QualityPicker.qml"
+        onLoaded: {
+            item.monitor = root.Screen.name
+            item.suggested = Qt.binding(() => hole.suggested)
+            item.chosen.connect(q => { root.configuration.Quality = q; root.configuration.writeConfig() })
+            item.dismissed.connect(() => { root.dismissed = true })
+            item.show()
+        }
     }
 
     // PauseMode 0: full-screen window on THIS screen. 1: maximized or full-screen window on THIS screen.

@@ -14,7 +14,16 @@ Item {
     property bool oledMode: false
     property real shiftX: 0
     property real shiftY: 0
-    property real renderScale: 1.0
+    // quality: 0 = not chosen, 1 = high, 2 = medium, 3 = light
+    property int quality: 0
+    property bool hold: false          // draw nothing heavy until a quality is chosen
+    property int suggested: 0          // from the speed test; 0 = not done yet
+    readonly property int level: quality > 0 ? quality : hold ? 0 : suggested
+    readonly property var preset: [ { scale: 1, aa: 1, edge: 1, sky: 64, fps: 30 },
+                                    { scale: 1, aa: 3, edge: 8, sky: 4096, fps: 1000 },
+                                    { scale: 0.67, aa: 2, edge: 5, sky: 2048, fps: 30 },
+                                    { scale: 0.5, aa: 2, edge: 4, sky: 1024, fps: 20 } ][level]
+    readonly property real renderScale: preset.scale
     property bool running: true
     property real time: 400            // units of M
     property int dbg: 0
@@ -25,7 +34,7 @@ Item {
     readonly property real rIn: isco(a)
     readonly property real rOut: 24
     readonly property real tanHalf: Math.tan(fov * Math.PI / 360) * Math.max(1, (width / Math.max(height, 1)) / 1.9)
-    readonly property size px: Qt.size(Math.max(2, Math.round(width * Screen.devicePixelRatio * renderScale)),
+    readonly property size px: level === 0 ? Qt.size(16, 9) : Qt.size(Math.max(2, Math.round(width * Screen.devicePixelRatio * renderScale)),
                                        Math.max(2, Math.round(height * Screen.devicePixelRatio * renderScale)))
 
     function isco(a) {
@@ -55,8 +64,8 @@ Item {
     readonly property real orbit: (time / (camR * Math.sqrt(camR) + a)) % (2 * Math.PI)
 
     Timer {
-        interval: Math.max(1, Math.round(1000 / bh.fps)); repeat: true
-        running: bh.running && bh.visible
+        interval: Math.max(1, Math.round(1000 / Math.min(bh.fps, bh.preset.fps))); repeat: true
+        running: bh.running && bh.visible && bh.ready
         property double last: 0
         onRunningChanged: last = 0
         onTriggered: {
@@ -68,19 +77,79 @@ Item {
 
     // Nothing is 'live': static textures refresh when a setting or the size changes, the rest once per tick.
     // (Live chained textures would ask for extra frames and run at the full refresh rate.)
-    readonly property var staticKey: [px.width, px.height, a, inclination, roll, tanHalf, shiftX, shiftY]
+    readonly property var staticKey: [px.width, px.height, a, inclination, roll, tanHalf, shiftX, shiftY, preset.aa]
     onStaticKeyChanged: redrawAll()
     onTimeChanged: redrawFrame()
     onTemperatureChanged: redrawFrame()
     onExposureChanged: redrawFrame()
     onOledModeChanged: redrawFrame()
     onDbgChanged: redrawFrame()
-    Component.onCompleted: { skyTex.scheduleUpdate(); redrawAll() }
-    function redrawAll() { for (const t of [tx0, tx1, tx2, tx3]) t.scheduleUpdate(); redrawFrame() }
-    function redrawFrame() { for (const t of [hdrTex, t1, t2, t3, t4]) t.scheduleUpdate() }
+    Component.onCompleted: startProbe()
+
+    // The heavy one-time work is cut into strips, one per frame, each sized to take about 0.1 s here.
+    // Handing a slow chip all of it at once can run into the driver's time limit (about 2 s), which resets the graphics.
+    property bool busy: false
+    property int slot: -1              // -1 = sky map, 0..3 = which light-path texture
+    property int strip: 0
+    property int strips: 1
+    readonly property int stripRows: Math.ceil(px.height / strips)
+    property bool drawn: false
+    property bool shown: false         // a finished picture exists
+    readonly property bool ready: level > 0 && msPerMray > 0 && !busy
+    onLevelChanged: redrawAll()
+    function redrawAll() {
+        if (level === 0 || msPerMray <= 0) return
+        busy = false
+        const ms = px.width * px.height / 1e6 * preset.aa * preset.aa * msPerMray * 2.5      // 2.5: edges need extra rays
+        strips = Math.max(1, Math.min(Math.ceil(ms / 100), Math.floor(px.height / 4)))
+        slot = -1; strip = 0; drawn = false
+        busy = true
+        skyTex.scheduleUpdate()
+    }
+    function nextPiece() {
+        drawn = false
+        if (slot >= 0 && strip < strips) strip++
+        else if (++slot > 3) { busy = false; shown = true; redrawFrame(); return }
+        else strip = 0
+        if (strip < strips) pieces.itemAt(strip).scheduleUpdate()
+        else [tx0, tx1, tx2, tx3][slot].scheduleUpdate()
+    }
+    function redrawFrame() { if (ready) for (const t of [hdrTex, t1, t2, t3, t4]) t.scheduleUpdate() }
+    Connections { target: bh.Window.window; function onFrameSwapped() { bh.drawn = true } }
+    Timer { interval: 8; repeat: true; running: bh.busy; onTriggered: if (bh.drawn) bh.nextPiece() }
+
+    // Speed test: time a small piece of the real work, less the time an almost empty one takes
+    property real msPerMray: 0         // ms per million light rays; 0 = not known yet
+    property var probeMs: []
+    property bool probing: false
+    function startProbe() { if (!probing && msPerMray <= 0) { probing = true; probeMs = []; probeNext() } }
+    function probeNext() {
+        const n = probeMs.length, t = Date.now()
+        const s = n < 4 ? Qt.size(16, 9) : n < 6 ? Qt.size(160, 90) : Qt.size(640, 360)
+        if (probe.grabToImage(() => {
+            probeMs.push(Date.now() - t)
+            const base = Math.min(...probeMs.slice(1, 4)), small = Math.min(...probeMs.slice(4, 6)) - base
+            if (n < 5 || (n === 5 && small < 20) || n === 6) probeNext()
+            else if (n === 5) probeDone(small / 0.1296)
+            else probeDone(Math.max(1, Math.min(...probeMs.slice(6)) - base) / 2.0736)
+        }, s)) return
+        probing = false; probeRetry.restart()       // no window yet
+    }
+    Timer { id: probeRetry; interval: 100; onTriggered: bh.startProbe() }
+    function probeDone(rate) {
+        probing = false; rate = Math.max(rate, 5); msPerMray = rate      // very small readings are mostly timing noise
+        let mpx = 0
+        for (const s of Qt.application.screens) mpx += s.width * s.height * s.devicePixelRatio * s.devicePixelRatio / 1e6
+        const load = rate * mpx
+        suggested = load < 200 ? 1 : load < 500 ? 2 : 3
+        console.warn("Black Hole: speed test", rate.toFixed(1), "ms per million rays,", mpx.toFixed(1), "Mpixel, suggested quality",
+                     ["", "high", "medium", "light"][suggested])
+        redrawAll()
+    }
 
     component Pass: ShaderEffect { visible: false; vertexShader: "../shaders/pass.vert.qsb"; blending: false; width: bh.width; height: bh.height }
     component Tex: ShaderEffectSource { visible: false; width: 1; height: 1; smooth: false; live: false }
+    component TraceTex: Tex { visible: bh.busy; textureSize: bh.px; sourceItem: sheet }   // 1 pixel, under the cover: being on screen is what gets it drawn
 
     component Trace: Pass {
         property int slot: 0
@@ -94,19 +163,48 @@ Item {
         property real fMax: bh.fMax
         property vector2d res: Qt.vector2d(bh.px.width, bh.px.height)
         property vector2d shift: Qt.vector2d(bh.shiftX, bh.shiftY)
+        property int aa: bh.preset.aa
+        property int aaEdge: bh.preset.edge
+        property real row0: 0
+        property real rows: res.y
         fragmentShader: "../shaders/trace.frag.qsb"
     }
-    Trace { id: tr0; slot: 0 }
-    Trace { id: tr1; slot: 1 }
-    Trace { id: tr2; slot: 2 }
-    Trace { id: tr3; slot: 3 }
-    Tex { id: tx0; sourceItem: tr0; textureSize: bh.px; format: ShaderEffectSource.RGBA32F }
-    Tex { id: tx1; sourceItem: tr1; textureSize: bh.px; format: ShaderEffectSource.RGBA16F }
-    Tex { id: tx2; sourceItem: tr2; textureSize: bh.px; format: ShaderEffectSource.RGBA16F }
-    Tex { id: tx3; sourceItem: tr3; textureSize: bh.px; format: ShaderEffectSource.RGBA32F }
+    // the strips, side by side; each is drawn when it first becomes visible or is asked to update
+    Item {
+        id: sheet
+        width: 64; height: bh.px.height; visible: bh.busy
+        Repeater {
+            id: pieces
+            model: bh.busy ? bh.strips : 0
+            delegate: ShaderEffect {
+                id: piece
+                required property int index
+                readonly property int n: Math.max(1, Math.min(bh.stripRows, bh.px.height - y))
+                function scheduleUpdate() { tex.scheduleUpdate() }
+                y: index * bh.stripRows
+                width: sheet.width; height: n
+                visible: bh.slot >= 0 && (bh.slot > 0 || index <= bh.strip)
+                blending: false
+                vertexShader: "../shaders/pass.vert.qsb"
+                fragmentShader: "../shaders/copy.frag.qsb"
+                property var src: Tex {
+                    id: tex
+                    parent: piece
+                    textureSize: Qt.size(bh.px.width, piece.n)
+                    format: ShaderEffectSource.RGBA32F
+                    sourceItem: Trace { parent: piece; slot: Math.max(bh.slot, 0); row0: piece.y; rows: piece.n }
+                }
+            }
+        }
+    }
+    Trace { id: probe; slot: 3; res: Qt.vector2d(640, 360); aa: 3; aaEdge: 3 }
+    TraceTex { id: tx0; format: ShaderEffectSource.RGBA32F }
+    TraceTex { id: tx1; format: ShaderEffectSource.RGBA16F }
+    TraceTex { id: tx2; format: ShaderEffectSource.RGBA16F }
+    TraceTex { id: tx3; format: ShaderEffectSource.RGBA32F }
 
     Pass { id: skyPass; fragmentShader: "../shaders/sky.frag.qsb" }
-    Tex { id: skyTex; sourceItem: skyPass; textureSize: Qt.size(4096, 2048); format: ShaderEffectSource.RGBA16F
+    Tex { id: skyTex; sourceItem: skyPass; visible: bh.busy; textureSize: Qt.size(bh.preset.sky, bh.preset.sky / 2); format: ShaderEffectSource.RGBA16F
           mipmap: true; smooth: true; wrapMode: ShaderEffectSource.RepeatHorizontally }
 
     Pass {
@@ -151,8 +249,10 @@ Item {
     Blur { id: b4; src: t3; dir: Qt.vector2d(0, 1 / bh.q16.height) }
     Tex { id: t4; sourceItem: b4; textureSize: bh.q16; format: ShaderEffectSource.RGBA16F; smooth: true }
 
+    Rectangle { anchors.fill: parent; color: "black" }        // covers the pixels above until the picture is ready
     ShaderEffect {
         anchors.fill: parent
+        visible: bh.shown
         blending: false
         vertexShader: "../shaders/pass.vert.qsb"
         property vector2d res: Qt.vector2d(bh.px.width, bh.px.height)

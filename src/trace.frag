@@ -12,6 +12,10 @@ layout(std140,binding=0) uniform buf{
     float fMax;       // peak Page-Thorne flux, for normalising
     vec2 res;
     vec2 shift;       // hole position offset, in half-widths
+    int  aa;          // rays per pixel side
+    int  aaEdge;      // the same on thin rings and edges
+    float row0;       // this strip: first row, number of rows
+    float rows;
 };
 // Kerr metric, ingoing Kerr-Schild coordinates: g = eta + f l l.
 // Light reaching the camera is traced as a FUTURE-directed ray in the time-reversed
@@ -126,8 +130,8 @@ vec4 sampleGrid(vec2 px,int AA){
     return acc;
 }
 void main(){
-    vec2 px=floor(qt_TexCoord0*res);
-    vec4 v=sampleGrid(px,3);
-    if(v.w>0.0&&v.w<1.0) v=sampleGrid(px,8);  // thin rings and edges
+    vec2 px=floor(vec2(qt_TexCoord0.x*res.x,row0+qt_TexCoord0.y*rows));
+    vec4 v=sampleGrid(px,aa);
+    if(v.w>0.0&&v.w<1.0) v=sampleGrid(px,aaEdge);  // thin rings and edges
     fragColor=v;
 }

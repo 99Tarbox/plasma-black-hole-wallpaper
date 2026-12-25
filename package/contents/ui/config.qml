@@ -18,6 +18,7 @@ Kirigami.FormLayout {
     property alias cfg_ShiftX: sx.value
     property alias cfg_ShiftY: sy.value
     property alias cfg_Fps: fps.value
+    property alias cfg_Quality: quality.currentIndex
     property alias cfg_PauseWhenCovered: pause.checked
     property alias cfg_PauseMode: mode.currentIndex
 
@@ -39,6 +40,13 @@ Kirigami.FormLayout {
     Slide { id: speed; Kirigami.FormData.label: "Speed:"; from: 0; to: 10; digits: 1 }
     Slide { id: sx; Kirigami.FormData.label: "Move left / right:"; from: -0.8; to: 0.8; digits: 2 }
     Slide { id: sy; Kirigami.FormData.label: "Move down / up:"; from: -0.5; to: 0.5; digits: 2 }
+    QQC2.ComboBox {
+        id: quality
+        Kirigami.FormData.label: "Quality:"
+        Layout.preferredWidth: Kirigami.Units.gridUnit * 20
+        // the order is the saved Quality value
+        model: ["Ask me on the desktop", "High (strong graphics card)", "Medium", "Light (built-in or older graphics)"]
+    }
     QQC2.SpinBox { id: fps; Kirigami.FormData.label: "Frames per second:"; from: 5; to: 120 }
     QQC2.CheckBox { id: pause; Kirigami.FormData.label: "Save power:"; text: "Pause the animation when:" }
     QQC2.ComboBox {

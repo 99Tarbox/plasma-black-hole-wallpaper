@@ -90,7 +90,7 @@ void main(){
         float pix=2.0*tanHalf/res.x;
         vec3 k=stars(d,dx,dy,pix,26.0,0.55,1.0,1)+stars(d,dx,dy,pix,61.0,0.6,0.30,2)+stars(d,dx,dy,pix,113.0,0.6,0.12,3);
         if(oled<0.5){
-            float lod=log2(max(length(dx),length(dy))*2048.0/6.2831853);
+            float lod=log2(max(length(dx),length(dy))*float(textureSize(skyMap,0).x)*0.5/6.2831853);
             vec2 uv=vec2(atan(d.y,d.x)/6.2831853+0.5,acos(clamp(d.z,-1.0,1.0))/3.14159265);
             k+=pow(max(textureLod(skyMap,uv,clamp(lod,0.0,8.0)).rgb,vec3(0)),vec3(1.7))*0.045;
         }
