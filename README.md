@@ -56,8 +56,8 @@ After an update, log out and in (or restart plasmashell) to load it.
 - Built and tested on Plasma 6.8.4, Qt 6.12.1, Wayland, NVIDIA RTX 5070 Ti.
 - Also reported working by a user on AMD: Radeon RX 9070 XT with a Ryzen 7 7800X3D, on 3440x1440 and 5120x1440 monitors.
   They saw slightly different colours by eye on the 5120x1440 OLED; their screenshots look normal, so the monitor is the likely cause.
-  The same user runs the "Softer" OLED option and the visiting star on that monitor, a Samsung G9 OLED (32:9), and says the
-  star size fix in 1.5 made it a lot better there.
+  The same user runs the "Softer" OLED option and the visiting star on that monitor, a Samsung G9 OLED (32:9), and says
+  version 1.5, which corrected the star size on ultrawides, made it a lot better there.
 - OLED mode was tested by its contributor on a Radeon RX 9070 XT and an Alienware AW2725D 1440p OLED (CachyOS, Wayland).
 - Intel graphics and other setups are untested. Reports are welcome under Issues.
 - On High, roughly 1 GB or more of video memory at 1440p/4K. Medium and Light need less.
