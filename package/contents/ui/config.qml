@@ -18,6 +18,7 @@ Kirigami.FormLayout {
     property alias cfg_ShiftY: sy.value
     property alias cfg_Fps: fps.value
     property alias cfg_PauseWhenCovered: pause.checked
+    property alias cfg_PauseMode: mode.currentIndex
 
     component Slide: RowLayout {
         property alias value: s.value
@@ -37,5 +38,12 @@ Kirigami.FormLayout {
     Slide { id: sx; Kirigami.FormData.label: "Move left / right:"; from: -0.8; to: 0.8; digits: 2 }
     Slide { id: sy; Kirigami.FormData.label: "Move down / up:"; from: -0.5; to: 0.5; digits: 2 }
     QQC2.SpinBox { id: fps; Kirigami.FormData.label: "Frames per second:"; from: 5; to: 120 }
-    QQC2.CheckBox { id: pause; text: "Pause behind maximized or full-screen windows" }
+    QQC2.CheckBox { id: pause; Kirigami.FormData.label: "Save power:"; text: "Pause the animation when:" }
+    QQC2.ComboBox {
+        id: mode
+        enabled: pause.checked
+        Layout.preferredWidth: Kirigami.Units.gridUnit * 20
+        // the order is the saved PauseMode value
+        model: ["A full-screen window is on this monitor", "A maximized or full-screen window is on this monitor", "The desktop is not in focus (any window size)"]
+    }
 }

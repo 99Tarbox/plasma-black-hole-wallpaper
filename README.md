@@ -13,6 +13,12 @@ Download `black-hole-wallpaper.zip` from the Releases page (or clone this reposi
 Then right-click the desktop > Desktop and Wallpaper > Wallpaper type > Black Hole.
 Spin, view angle, tilt, temperature, brightness, speed, position and frame rate are in the same window.
 
+### Pausing to save power
+"Pause the animation when" in the same window has three choices (or untick it to never pause):
+- A full-screen window is on this monitor: keeps moving behind normal and maximized windows.
+- A maximized or full-screen window is on this monitor (default).
+- The desktop is not in focus: pauses on all monitors while you use any window, whatever its size.
+
 ## Update / remove
     kpackagetool6 -t Plasma/Wallpaper -u package
     kpackagetool6 -t Plasma/Wallpaper -r local.blackhole

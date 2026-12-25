@@ -5,7 +5,7 @@ import org.kde.taskmanager as TaskManager
 WallpaperItem {
     id: root
     property bool covered: false
-    Component.onCompleted: console.warn("Black Hole wallpaper 1.1 loaded")
+    Component.onCompleted: console.warn("Black Hole wallpaper 1.2 loaded")
 
     Rectangle { anchors.fill: parent; color: "black" }
     BlackHole {
@@ -23,7 +23,10 @@ WallpaperItem {
         running: !(root.covered && root.configuration.PauseWhenCovered)
     }
 
-    // Pause only when a maximized or full-screen window hides THIS screen; other monitors keep moving
+    // PauseMode 0: full-screen window on THIS screen. 1: maximized or full-screen window on THIS screen.
+    // 2: as 1, and also whenever any window on any screen has focus. In 0 and 1 other monitors keep moving.
+    readonly property int pauseMode: root.configuration.PauseMode
+    onPauseModeChanged: check.restart()
     TaskManager.VirtualDesktopInfo { id: desktops }
     TaskManager.ActivityInfo { id: activities }
     TaskManager.TasksModel {
@@ -51,7 +54,9 @@ WallpaperItem {
                 const ix = tasks.makeModelIndex(i)
                 if (!tasks.data(ix, M.IsWindow) || tasks.data(ix, M.IsMinimized) || tasks.data(ix, M.IsHidden)) continue
                 const s = tasks.data(ix, M.ScreenGeometry)
-                c = (tasks.data(ix, M.IsMaximized) || tasks.data(ix, M.IsFullScreen)) && here.x >= s.x && here.x < s.x + s.width && here.y >= s.y && here.y < s.y + s.height
+                if (root.pauseMode === 2 && tasks.data(ix, M.IsActive)) { c = true; break }
+                const hides = tasks.data(ix, M.IsFullScreen) || (root.pauseMode !== 0 && tasks.data(ix, M.IsMaximized))
+                c = hides && here.x >= s.x && here.x < s.x + s.width && here.y >= s.y && here.y < s.y + s.height
             }
             root.covered = c
         }
