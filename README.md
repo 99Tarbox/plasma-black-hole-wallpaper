@@ -21,7 +21,10 @@ After an update, log out and in (or restart plasmashell) to load it.
 
 ## Requirements
 - KDE Plasma 6 and a reasonably strong GPU. Light paths are traced once at start-up; after that each frame is cheap.
-- Built and tested only on Plasma 6.8.4, Qt 6.12.1, Wayland, NVIDIA RTX 5070 Ti. Other setups are untested.
+- Built and tested on Plasma 6.8.4, Qt 6.12.1, Wayland, NVIDIA RTX 5070 Ti.
+- Also reported working by a user on AMD: Radeon RX 9070 XT with a Ryzen 7 7800X3D, on 3440x1440 and 5120x1440 monitors.
+  They saw slightly different colours on the 5120x1440 OLED; the cause is not confirmed yet.
+- Intel graphics and other setups are untested. Reports are welcome under Issues.
 - Roughly 1 GB or more of video memory at 1440p/4K.
 - If the shaders do not load on your Qt version, rebuild them: `./build.sh`
   (needs qt6-shadertools, python and numpy; edit the path to `qsb` if your distro puts it elsewhere).
