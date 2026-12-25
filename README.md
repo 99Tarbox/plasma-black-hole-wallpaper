@@ -22,6 +22,13 @@ Nothing heavy is drawn until you choose. You can change it later in the same set
 - Medium: a little softer, much less work.
 - Light: half resolution at 20 frames a second, for built-in or older graphics.
 
+### Low-memory mode
+Tick "Low-memory mode" for practically the same picture with much less video memory. It works with every quality level and with OLED mode.
+Off by default. Instead of storing the light path of every pixel, it stores small tables and looks each pixel up in them.
+- Worth it when video memory is short (games, local AI models), with several or large monitors, or if start-up is slow.
+- The larger the screen and the higher the quality, the more it saves. At 1920x1080 on Light it saves almost nothing, and at 1280x720 on Medium or Light it uses slightly more.
+- Not a way to make the animation lighter: each frame costs the graphics card about the same or up to a fifth more. For that, pick Light.
+
 ### If it is too heavy for your computer
 Pick Light, or switch to another wallpaper type. If the desktop is too slow to use, press Ctrl+Alt+F3, log in, and run:
 
@@ -38,7 +45,7 @@ Tick "Softer" under it to keep the glow and the brighter clouds, with true black
 ### Visiting star
 Tick "Visiting star" and now and then a star spirals in, feeds a stream of gas into the black hole and is torn apart.
 At the default speed the first one shows up about half a minute after the start, takes about 6.5 minutes, and a new one
-comes every 10 minutes. Off by default. Switching it on or off redoes the start-up work, which takes a few seconds on weak graphics.
+comes every 10 minutes. Off by default, and not available in low-memory mode. Switching it on or off redoes the start-up work, which takes a few seconds on weak graphics.
 
 ### Pausing to save power
 "Pause the animation when" in the same window has three choices (or untick it to never pause):
@@ -79,7 +86,7 @@ The code is in `web/`. `build_web.py` makes its shaders from `src/`, and `build_
   version 1.5, which corrected the star size on ultrawides, made it a lot better there.
 - OLED mode was tested by its contributor on a Radeon RX 9070 XT and an Alienware AW2725D 1440p OLED (CachyOS, Wayland).
 - Intel graphics and other setups are untested. Reports are welcome under Issues.
-- On High, roughly 1 GB or more of video memory at 1440p/4K. Medium and Light need less.
+- On High, roughly 1 GB or more of video memory at 1440p/4K. Medium, Light and low-memory mode need less.
 - If the shaders do not load on your Qt version, rebuild them: `./build.sh`
   (needs qt6-shadertools, python and numpy; edit the path to `qsb` if your distro puts it elsewhere).
 
