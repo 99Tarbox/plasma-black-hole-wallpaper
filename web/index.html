@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Black Hole - live wallpaper</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#ddd;font:14px/1.45 system-ui,"Segoe UI",sans-serif}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+#note{position:fixed;left:50%;bottom:9%;transform:translateX(-50%);max-width:80vw;text-align:center;color:#b9a58c}
+#open{position:fixed;right:16px;bottom:16px;padding:8px 14px;border:1px solid #5a4a38;border-radius:6px;background:#120e0ac0;color:#e8d5bd;font:inherit;cursor:pointer;transition:opacity .4s}
+#panel{position:fixed;right:16px;bottom:16px;width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;padding:16px;border:1px solid #5a4a38;border-radius:8px;background:#100d0aee}
+#panel label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:0 0 10px}
+#panel label.check{grid-template-columns:auto 1fr;align-items:center}
+#panel input[type=range]{grid-column:1/3;width:100%;margin:0;accent-color:#d9a066}
+#panel input[type=checkbox]{accent-color:#d9a066;margin:0}
+#panel select{background:#1c1712;color:inherit;border:1px solid #5a4a38;border-radius:4px;font:inherit;padding:2px 4px}
+#panel output{color:#d9a066}
+#panel .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#panel button{flex:1;padding:7px;border:1px solid #5a4a38;border-radius:5px;background:#211a13;color:#e8d5bd;font:inherit;cursor:pointer}
+#panel p{margin:12px 0 0;font-size:12px;color:#a09382}
+a{color:#d9a066}
+:focus-visible{outline:2px solid #d9a066;outline-offset:2px}
+.off{opacity:.45}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="note" role="status"></div>
+<button id="open" hidden>Settings</button>
+<div id="panel" hidden></div>
+<script src="shaders.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

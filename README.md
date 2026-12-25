@@ -5,6 +5,8 @@ It is computed live, not a video, so there is no loop point. Built with Claude (
 
 ![Screenshot](screenshot.jpg)
 
+**On Windows?** There is a [beta for Lively Wallpaper](#windows-beta), not yet tested on a real Windows PC.
+
 ## Install
 Download `black-hole-wallpaper.zip` from the Releases page (or clone this repository), unzip it, and in that folder run:
 
@@ -49,6 +51,23 @@ comes every 10 minutes. Off by default. Switching it on or off redoes the start-
     kpackagetool6 -t Plasma/Wallpaper -r local.blackhole
 
 After an update, log out and in (or restart plasmashell) to load it.
+
+## Windows (beta)
+**Untested on real Windows so far.** This is a web version of the same wallpaper, for use with
+[Lively Wallpaper](https://github.com/rocksdanister/lively), a free, open-source app. It uses the same drawing code.
+
+1. Install Lively Wallpaper.
+2. Download `black-hole-windows-beta.zip` from the [beta release](https://github.com/99Tarbox/plasma-black-hole-wallpaper/releases/tag/windows-beta-1). Do not unzip it.
+3. Drag the zip into the Lively window, then pick Black Hole.
+
+The settings are in Lively's own menu for the wallpaper, and Lively decides when to pause it. Quality is chosen by a quick speed test;
+if it is too heavy, set it to Light.
+
+What was tested, on Linux: the picture matches the Plasma version (at least 99.9% of pixels identical), and it ran correctly in a Windows build of
+Chromium using Direct3D 11 under Wine. Lively itself, real Windows graphics drivers and Intel graphics were not tested.
+If you try it, please open an issue and say which graphics card you have and whether it worked.
+
+The code is in `web/`. `build_web.py` makes its shaders from `src/`, and `build_lively.py` packs the zip (needs python and node).
 
 ## Requirements
 - KDE Plasma 6 and working graphics drivers. Light paths are traced once at start-up, in small pieces; after that each frame is cheap.
