@@ -1,5 +1,5 @@
 //@include uniforms
-layout(std140,binding=0) uniform buf{ mat4 qt_Matrix; float qt_Opacity; vec2 res; float bloom; float dbg; };
+layout(std140,binding=0) uniform buf{ mat4 qt_Matrix; float qt_Opacity; vec2 res; float bloom; float dbg; float oled; };
 layout(binding=1) uniform sampler2D hdr;
 layout(binding=2) uniform sampler2D glowS;
 layout(binding=3) uniform sampler2D glowL;
@@ -7,7 +7,12 @@ layout(binding=3) uniform sampler2D glowL;
 void main(){
     vec3 c=texture(hdr,qt_TexCoord0).rgb;
     if(dbg>0.5){ fragColor=vec4(c,1); return; }
-    c+=bloom*(0.14*texture(glowS,qt_TexCoord0).rgb+0.06*texture(glowL,qt_TexCoord0).rgb);
+    vec3 glow=bloom*(0.14*texture(glowS,qt_TexCoord0).rgb+0.06*texture(glowL,qt_TexCoord0).rgb);
+    if(oled>0.5){
+        if(c==vec3(0)){ fragColor=vec4(0,0,0,1)*qt_Opacity; return; }
+        glow=min(glow,c);     // fade the glow with the scene at the edge of the disk
+    }
+    c+=glow;
     // compress luminance, let only the very brightest gas drift toward white
     float L=dot(c,vec3(0.2126,0.7152,0.0722)), k=L/(1.0+L);
     vec3 t=c/max(L,1e-6)*k; t=mix(t,c/(1.0+c),0.30);

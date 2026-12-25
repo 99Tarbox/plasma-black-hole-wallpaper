@@ -17,6 +17,7 @@ WallpaperItem {
         temperature: root.configuration.Temperature
         speed: root.configuration.Speed
         exposure: root.configuration.Exposure
+        oledMode: root.configuration.OledMode
         shiftX: root.configuration.ShiftX
         shiftY: root.configuration.ShiftY
         fps: root.configuration.Fps

@@ -11,6 +11,7 @@ Item {
     property real speed: 1.5           // units of M per second
     property real fps: 30
     property real exposure: 1.0
+    property bool oledMode: false
     property real shiftX: 0
     property real shiftY: 0
     property real renderScale: 1.0
@@ -72,6 +73,7 @@ Item {
     onTimeChanged: redrawFrame()
     onTemperatureChanged: redrawFrame()
     onExposureChanged: redrawFrame()
+    onOledModeChanged: redrawFrame()
     onDbgChanged: redrawFrame()
     Component.onCompleted: { skyTex.scheduleUpdate(); redrawAll() }
     function redrawAll() { for (const t of [tx0, tx1, tx2, tx3]) t.scheduleUpdate(); redrawFrame() }
@@ -120,6 +122,7 @@ Item {
         property vector4d layA: bh.gen(0)
         property vector4d layB: bh.gen(1)
         property real skyGain: 1.0
+        property real oled: bh.oledMode ? 1.0 : 0.0
         property real dbg: bh.dbg
         property var hit0: tx0
         property var hit1: tx1
@@ -154,6 +157,7 @@ Item {
         vertexShader: "../shaders/pass.vert.qsb"
         property vector2d res: Qt.vector2d(bh.px.width, bh.px.height)
         property real bloom: 1.0
+        property real oled: bh.oledMode ? 1.0 : 0.0
         property real dbg: bh.dbg
         property var hdr: hdrTex
         property var glowS: t2
