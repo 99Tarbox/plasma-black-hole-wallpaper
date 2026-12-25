@@ -9,7 +9,7 @@ layout(std140,binding=0) uniform buf{
     vec4 layA;        // age, seed, weight, - : two generations of turbulence
     vec4 layB;
     float skyGain;
-    float oled;
+    float oled;       // 0 = off, 1 = true black, 2 = softer
     float dbg;        // tests only
 };
 layout(binding=1) uniform sampler2D hit0;
@@ -67,7 +67,7 @@ vec3 stars(vec3 d,vec3 dx,vec3 dy,float pix,float N,float dens,float gain,int se
     float fade=1.0-smoothstep(0.02,0.09,sqrt(max(A,C))*N);
     fade*=smoothstep(0.004,0.03,det/(A*C));       // at a caustic the linear lens map breaks down
     float flux=gain*0.050/pow(h2.x+0.012,1.35);           // few bright, many faint
-    float sig=0.70*max(res.x/2560.0,1.0);
+    float sig=0.70*max(min(res.x/2560.0,res.y/1440.0),1.0);
     return blackbody(mix(3300.0,14000.0,h2.y*h2.y))/max(dot(blackbody(mix(3300.0,14000.0,h2.y*h2.y)),vec3(0.2126,0.7152,0.0722)),1e-6)
           *flux*mag*fade*exp(-0.5*dot(q,q)/(sig*sig));
 }
@@ -89,10 +89,12 @@ void main(){
         vec3 d=rot(s.xyz); dx=rot(dx); dy=rot(dy);
         float pix=2.0*tanHalf/res.x;
         vec3 k=stars(d,dx,dy,pix,26.0,0.55,1.0,1)+stars(d,dx,dy,pix,61.0,0.6,0.30,2)+stars(d,dx,dy,pix,113.0,0.6,0.12,3);
-        if(oled<0.5){
+        if(oled<0.5||oled>1.5){
             float lod=log2(max(length(dx),length(dy))*float(textureSize(skyMap,0).x)*0.5/6.2831853);
             vec2 uv=vec2(atan(d.y,d.x)/6.2831853+0.5,acos(clamp(d.z,-1.0,1.0))/3.14159265);
-            k+=pow(max(textureLod(skyMap,uv,clamp(lod,0.0,8.0)).rgb,vec3(0)),vec3(1.7))*0.045;
+            vec3 cloud=pow(max(textureLod(skyMap,uv,clamp(lod,0.0,8.0)).rgb,vec3(0)),vec3(1.7))*0.045;
+            if(oled>1.5) cloud*=smoothstep(0.06,0.18,pow(max(max(cloud.r,cloud.g),cloud.b),1.0/2.2));     // only the brighter ones
+            k+=cloud;
         }
         col+=k*s.w*(1.0-o.a)*skyGain;
     }

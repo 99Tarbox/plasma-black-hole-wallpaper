@@ -12,6 +12,7 @@ Item {
     property real fps: 30
     property real exposure: 1.0
     property bool oledMode: false
+    property bool oledSoft: false
     property real shiftX: 0
     property real shiftY: 0
     // quality: 0 = not chosen, 1 = high, 2 = medium, 3 = light
@@ -83,6 +84,7 @@ Item {
     onTemperatureChanged: redrawFrame()
     onExposureChanged: redrawFrame()
     onOledModeChanged: redrawFrame()
+    onOledSoftChanged: redrawFrame()
     onDbgChanged: redrawFrame()
     Component.onCompleted: remeasure()
 
@@ -256,7 +258,7 @@ Item {
         property vector4d layA: bh.gen(0)
         property vector4d layB: bh.gen(1)
         property real skyGain: 1.0
-        property real oled: bh.oledMode ? 1.0 : 0.0
+        property real oled: bh.oledMode ? (bh.oledSoft ? 2.0 : 1.0) : 0.0
         property real dbg: bh.dbg
         property var hit0: tx0
         property var hit1: tx1
@@ -293,7 +295,7 @@ Item {
         vertexShader: "../shaders/pass.vert.qsb"
         property vector2d res: Qt.vector2d(bh.px.width, bh.px.height)
         property real bloom: 1.0
-        property real oled: bh.oledMode ? 1.0 : 0.0
+        property real oled: bh.oledMode ? (bh.oledSoft ? 2.0 : 1.0) : 0.0
         property real dbg: bh.dbg
         property var hdr: hdrTex
         property var glowS: t2

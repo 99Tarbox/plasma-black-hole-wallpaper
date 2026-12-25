@@ -5,7 +5,7 @@ import org.kde.taskmanager as TaskManager
 WallpaperItem {
     id: root
     property bool covered: false
-    Component.onCompleted: console.warn("Black Hole wallpaper 1.4.1 loaded")
+    Component.onCompleted: console.warn("Black Hole wallpaper 1.5 loaded")
 
     Rectangle { anchors.fill: parent; color: "black" }
     BlackHole {
@@ -18,6 +18,7 @@ WallpaperItem {
         speed: root.configuration.Speed
         exposure: root.configuration.Exposure
         oledMode: root.configuration.OledMode
+        oledSoft: root.configuration.OledSoft
         shiftX: root.configuration.ShiftX
         shiftY: root.configuration.ShiftY
         fps: root.configuration.Fps

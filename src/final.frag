@@ -8,9 +8,14 @@ void main(){
     vec3 c=texture(hdr,qt_TexCoord0).rgb;
     if(dbg>0.5){ fragColor=vec4(c,1); return; }
     vec3 glow=bloom*(0.14*texture(glowS,qt_TexCoord0).rgb+0.06*texture(glowL,qt_TexCoord0).rgb);
-    if(oled>0.5){
+    if(oled>0.5&&oled<1.5){
         if(c==vec3(0)){ fragColor=vec4(0,0,0,1)*qt_Opacity; return; }
         glow=min(glow,c);     // fade the glow with the scene at the edge of the disk
+    }
+    if(oled>1.5){             // softer: the glow fades to true black away from the light, never dimmer than in true-black mode
+        float m=pow(max(max(glow.r,glow.g),glow.b),1.0/2.2);
+        glow=max(glow*smoothstep(0.06,0.18,m),min(glow,c));
+        vec3 sum=c+glow; if(max(max(sum.r,sum.g),sum.b)<0.00015){ fragColor=vec4(0,0,0,1)*qt_Opacity; return; }
     }
     c+=glow;
     // compress luminance, let only the very brightest gas drift toward white

@@ -31,6 +31,8 @@ Tick "OLED mode (true black background)" for a pure black sky. It turns off the 
 soft glow around the disk, and keeps the stars and light bending. Off by default.
 Contributed by [@wetpretzel2](https://github.com/wetpretzel2).
 
+Tick "Softer" under it to keep the glow and the brighter clouds, with true black in the emptier sky.
+
 ### Pausing to save power
 "Pause the animation when" in the same window has three choices (or untick it to never pause):
 - A full-screen window is on this monitor: keeps moving behind normal and maximized windows.
@@ -48,7 +50,7 @@ After an update, log out and in (or restart plasmashell) to load it.
 - Measured on weak built-in graphics (Radeon 610M, two compute units) at 1440p: Light used about 25% of it and Medium about 56%. High is too slow there.
 - Built and tested on Plasma 6.8.4, Qt 6.12.1, Wayland, NVIDIA RTX 5070 Ti.
 - Also reported working by a user on AMD: Radeon RX 9070 XT with a Ryzen 7 7800X3D, on 3440x1440 and 5120x1440 monitors.
-  They saw slightly different colours on the 5120x1440 OLED; the cause is not confirmed yet.
+  They saw slightly different colours by eye on the 5120x1440 OLED; their screenshots look normal, so the monitor is the likely cause.
 - OLED mode was tested by its contributor on a Radeon RX 9070 XT and an Alienware AW2725D 1440p OLED (CachyOS, Wayland).
 - Intel graphics and other setups are untested. Reports are welcome under Issues.
 - On High, roughly 1 GB or more of video memory at 1440p/4K. Medium and Light need less.
