@@ -34,8 +34,8 @@ Item {
     readonly property real rIn: isco(a)
     readonly property real rOut: 24
     readonly property real tanHalf: Math.tan(fov * Math.PI / 360) * Math.max(1, (width / Math.max(height, 1)) / 1.9)
-    readonly property size px: level === 0 ? Qt.size(16, 9) : Qt.size(Math.max(2, Math.round(width * Screen.devicePixelRatio * renderScale)),
-                                       Math.max(2, Math.round(height * Screen.devicePixelRatio * renderScale)))
+    readonly property size px: level === 0 ? Qt.size(16, 9) : Qt.size(Math.max(2, Math.round(width * pixelRatio * renderScale)),
+                                       Math.max(2, Math.round(height * pixelRatio * renderScale)))
 
     function isco(a) {
         const z1 = 1 + Math.cbrt(1 - a*a) * (Math.cbrt(1 + a) + Math.cbrt(1 - a))
@@ -84,7 +84,38 @@ Item {
     onExposureChanged: redrawFrame()
     onOledModeChanged: redrawFrame()
     onDbgChanged: redrawFrame()
-    Component.onCompleted: startProbe()
+    Component.onCompleted: remeasure()
+
+    // Screen.devicePixelRatio is rounded up (150% reads as 2), which would draw far more pixels than the screen has.
+    // An off-screen grab uses the exact scale, so read it from the size of one.
+    property real pixelRatio: 1
+    property bool measured: false
+    readonly property var screenKey: [width, height, Screen.devicePixelRatio]
+    onScreenKeyChanged: remeasure()
+    function remeasure() { measured = false; busy = false; measure.restart() }
+    function setRatio(r) {
+        pixelRatio = r; measured = true
+        ruler.source = ""; ruler.grab = null
+        if (msPerMray > 0) redrawAll(); else startProbe()
+    }
+    Timer {
+        id: measure
+        interval: 50
+        onTriggered: {
+            if (bh.width <= 0 || bh.height <= 0) return
+            if (!mark.grabToImage(r => { ruler.source = ""; ruler.grab = r; ruler.source = r.url }, Qt.size(1200, 2))) restart()     // no window yet
+        }
+    }
+    Item { id: mark; width: 1200; height: 2; visible: false }
+    Image {
+        id: ruler
+        property var grab
+        visible: false; cache: false
+        onStatusChanged: {
+            if (status === Image.Ready) bh.setRatio(sourceSize.width / 1200)
+            else if (status === Image.Error) bh.setRatio(bh.Screen.devicePixelRatio)
+        }
+    }
 
     // The heavy one-time work is cut into strips, one per frame, each sized to take about 0.1 s here.
     // Handing a slow chip all of it at once can run into the driver's time limit (about 2 s), which resets the graphics.
@@ -95,10 +126,10 @@ Item {
     readonly property int stripRows: Math.ceil(px.height / strips)
     property bool drawn: false
     property bool shown: false         // a finished picture exists
-    readonly property bool ready: level > 0 && msPerMray > 0 && !busy
+    readonly property bool ready: level > 0 && measured && msPerMray > 0 && !busy
     onLevelChanged: redrawAll()
     function redrawAll() {
-        if (level === 0 || msPerMray <= 0) return
+        if (level === 0 || !measured || msPerMray <= 0) return
         busy = false
         const ms = px.width * px.height / 1e6 * preset.aa * preset.aa * msPerMray * 2.5      // 2.5: edges need extra rays
         strips = Math.max(1, Math.min(Math.ceil(ms / 100), Math.floor(px.height / 4)))
@@ -125,7 +156,8 @@ Item {
     function startProbe() { if (!probing && msPerMray <= 0) { probing = true; probeMs = []; probeNext() } }
     function probeNext() {
         const n = probeMs.length, t = Date.now()
-        const s = n < 4 ? Qt.size(16, 9) : n < 6 ? Qt.size(160, 90) : Qt.size(640, 360)
+        const k = (n < 4 ? 16 : n < 6 ? 160 : 640) / pixelRatio       // the grab multiplies by the ratio
+        const s = Qt.size(Math.round(k), Math.round(k * 9 / 16))
         if (probe.grabToImage(() => {
             probeMs.push(Date.now() - t)
             const base = Math.min(...probeMs.slice(1, 4)), small = Math.min(...probeMs.slice(4, 6)) - base
@@ -138,8 +170,12 @@ Item {
     Timer { id: probeRetry; interval: 100; onTriggered: bh.startProbe() }
     function probeDone(rate) {
         probing = false; rate = Math.max(rate, 5); msPerMray = rate      // very small readings are mostly timing noise
-        let mpx = 0
-        for (const s of Qt.application.screens) mpx += s.width * s.height * s.devicePixelRatio * s.devicePixelRatio / 1e6
+        // this monitor exactly; the others from the rounded-up ratio, where 2 is most often 1.5 or so
+        let mpx = width * height * pixelRatio * pixelRatio / 1e6
+        for (const s of Qt.application.screens) if (s.name !== Screen.name) {
+            const r = s.devicePixelRatio === 2 ? 1.6 : s.devicePixelRatio
+            mpx += s.width * s.height * r * r / 1e6
+        }
         const load = rate * mpx
         suggested = load < 200 ? 1 : load < 500 ? 2 : 3
         console.warn("Black Hole: speed test", rate.toFixed(1), "ms per million rays,", mpx.toFixed(1), "Mpixel, suggested quality",

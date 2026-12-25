@@ -5,7 +5,7 @@ import org.kde.taskmanager as TaskManager
 WallpaperItem {
     id: root
     property bool covered: false
-    Component.onCompleted: console.warn("Black Hole wallpaper 1.4 loaded")
+    Component.onCompleted: console.warn("Black Hole wallpaper 1.4.1 loaded")
 
     Rectangle { anchors.fill: parent; color: "black" }
     BlackHole {

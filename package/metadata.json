@@ -6,7 +6,7 @@
         "Id": "local.blackhole",
         "License": "GPL-2.0-or-later",
         "Name": "Black Hole",
-        "Version": "1.4"
+        "Version": "1.4.1"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }
