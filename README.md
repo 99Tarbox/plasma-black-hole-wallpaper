@@ -29,6 +29,8 @@ Off by default. Instead of storing the light path of every pixel, it stores smal
 - The larger the screen and the higher the quality, the more it saves. At 1920x1080 on Light it saves almost nothing, and at 1280x720 on Medium or Light it uses slightly more.
 - Not a way to make the animation lighter: each frame costs the graphics card about the same or up to a fifth more. For that, pick Light.
 
+Contributed by [@Bramas11](https://github.com/Bramas11).
+
 ### If it is too heavy for your computer
 Pick Light, or switch to another wallpaper type. If the desktop is too slow to use, press Ctrl+Alt+F3, log in, and run:
 
