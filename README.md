@@ -13,6 +13,11 @@ Download `black-hole-wallpaper.zip` from the Releases page (or clone this reposi
 Then right-click the desktop > Desktop and Wallpaper > Wallpaper type > Black Hole.
 Spin, view angle, tilt, temperature, brightness, speed, position and frame rate are in the same window.
 
+### OLED mode
+Tick "OLED mode (true black background)" for a pure black sky. It turns off the faint background clouds and the
+soft glow around the disk, and keeps the stars and light bending. Off by default.
+Contributed by [@wetpretzel2](https://github.com/wetpretzel2).
+
 ### Pausing to save power
 "Pause the animation when" in the same window has three choices (or untick it to never pause):
 - A full-screen window is on this monitor: keeps moving behind normal and maximized windows.
@@ -30,6 +35,7 @@ After an update, log out and in (or restart plasmashell) to load it.
 - Built and tested on Plasma 6.8.4, Qt 6.12.1, Wayland, NVIDIA RTX 5070 Ti.
 - Also reported working by a user on AMD: Radeon RX 9070 XT with a Ryzen 7 7800X3D, on 3440x1440 and 5120x1440 monitors.
   They saw slightly different colours on the 5120x1440 OLED; the cause is not confirmed yet.
+- OLED mode was tested by its contributor on a Radeon RX 9070 XT and an Alienware AW2725D 1440p OLED (CachyOS, Wayland).
 - Intel graphics and other setups are untested. Reports are welcome under Issues.
 - Roughly 1 GB or more of video memory at 1440p/4K.
 - If the shaders do not load on your Qt version, rebuild them: `./build.sh`
