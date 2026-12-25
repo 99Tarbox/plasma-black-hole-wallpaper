@@ -13,6 +13,7 @@ Item {
     property real exposure: 1.0
     property bool oledMode: false
     property bool oledSoft: false
+    property bool lowMemory: false          // small tables instead of full-screen textures, see LowMemory.qml
     property bool starVisit: false
     readonly property real starPeriod: 900     // M between visits; the first one starts soon after the wallpaper does
     property real starClock: (time - 400 + starPeriod - 40) % starPeriod
@@ -39,7 +40,7 @@ Item {
     readonly property real rIn: isco(a)
     readonly property real rOut: 24
     readonly property real tanHalf: Math.tan(fov * Math.PI / 360) * Math.max(1, (width / Math.max(height, 1)) / 1.9)
-    readonly property size px: level === 0 ? Qt.size(16, 9) : Qt.size(Math.max(2, Math.round(width * pixelRatio * renderScale)),
+    readonly property size px: level === 0 || lowMemory ? Qt.size(16, 9) : Qt.size(Math.max(2, Math.round(width * pixelRatio * renderScale)),
                                        Math.max(2, Math.round(height * pixelRatio * renderScale)))
 
     function isco(a) {
@@ -134,9 +135,25 @@ Item {
     property bool shown: false         // a finished picture exists
     readonly property bool ready: level > 0 && measured && msPerMray > 0 && !busy
     onLevelChanged: redrawAll()
+    // A texture keeps its old size until it is drawn again, so switching to low-memory mode draws each one once at its
+    // tiny size. That takes two frames with the wallpaper really on screen: hidden or without a size, nothing is drawn.
+    property bool large: false         // full-size textures exist
+    property int freeing: 0            // frames left
+    onLowMemoryChanged: {
+        shown = false; freeing = lowMemory && large ? 2 : 0
+        redrawAll()
+        if (freeing > 0) for (const t of [tx0, tx1, tx2, tx3, skyTex, hdrTex, t1, t2, t3, t4]) t.scheduleUpdate()
+    }
+    function frameDone() {
+        drawn = true
+        if (freeing > 0) freeing = visible && width > 0 && height > 0 ? freeing - 1 : 2
+        if (lowMemory && freeing === 0) large = false
+    }
     function redrawAll() {
         if (level === 0 || !measured || msPerMray <= 0) return
         busy = false
+        if (lowMemory) return
+        large = true
         const ms = px.width * px.height / 1e6 * preset.aa * preset.aa * msPerMray * 2.5      // 2.5: edges need extra rays
         strips = Math.max(1, Math.min(Math.ceil(ms / 100), Math.floor(px.height / 4)))
         slot = -1; strip = 0; drawn = false
@@ -151,8 +168,8 @@ Item {
         if (strip < strips) pieces.itemAt(strip).scheduleUpdate()
         else [tx0, tx1, tx2, tx3][slot].scheduleUpdate()
     }
-    function redrawFrame() { if (ready) for (const t of [hdrTex, t1, t2, t3, t4]) t.scheduleUpdate() }
-    Connections { target: bh.Window.window; function onFrameSwapped() { bh.drawn = true } }
+    function redrawFrame() { if (ready && !lowMemory) for (const t of [hdrTex, t1, t2, t3, t4]) t.scheduleUpdate() }
+    Connections { target: bh.Window.window; function onFrameSwapped() { bh.frameDone() } }
     Timer { interval: 8; repeat: true; running: bh.busy; onTriggered: if (bh.drawn) bh.nextPiece() }
 
     // Speed test: time a small piece of the real work, less the time an almost empty one takes
@@ -191,7 +208,7 @@ Item {
 
     component Pass: ShaderEffect { visible: false; vertexShader: "../shaders/pass.vert.qsb"; blending: false; width: bh.width; height: bh.height }
     component Tex: ShaderEffectSource { visible: false; width: 1; height: 1; smooth: false; live: false }
-    component TraceTex: Tex { visible: bh.busy; textureSize: bh.px; sourceItem: sheet }   // 1 pixel, under the cover: being on screen is what gets it drawn
+    component TraceTex: Tex { visible: bh.busy || bh.freeing > 0; textureSize: bh.px; sourceItem: sheet }   // 1 pixel, under the cover: being on screen is what gets it drawn
 
     component Trace: Pass {
         property int slot: 0
@@ -247,7 +264,7 @@ Item {
     TraceTex { id: tx3; format: ShaderEffectSource.RGBA32F }
 
     Pass { id: skyPass; fragmentShader: "../shaders/sky.frag.qsb" }
-    Tex { id: skyTex; sourceItem: skyPass; visible: bh.busy; textureSize: Qt.size(bh.preset.sky, bh.preset.sky / 2); format: ShaderEffectSource.RGBA16F
+    Tex { id: skyTex; sourceItem: skyPass; visible: bh.busy || bh.freeing > 0; textureSize: bh.lowMemory ? Qt.size(4, 2) : Qt.size(bh.preset.sky, bh.preset.sky / 2); format: ShaderEffectSource.RGBA16F
           mipmap: true; smooth: true; wrapMode: ShaderEffectSource.RepeatHorizontally }
 
     Pass {
@@ -273,7 +290,7 @@ Item {
         property var skyMap: skyTex
         fragmentShader: "../shaders/scene.frag.qsb"
     }
-    Tex { id: hdrTex; sourceItem: scene; textureSize: bh.px; format: ShaderEffectSource.RGBA16F; smooth: true }
+    Tex { id: hdrTex; visible: bh.freeing > 0; sourceItem: scene; textureSize: bh.px; format: ShaderEffectSource.RGBA16F; smooth: true }
 
     // glow from the camera's own optics
     component Blur: Pass {
@@ -285,13 +302,13 @@ Item {
     readonly property size q4: Qt.size(Math.ceil(px.width / 4), Math.ceil(px.height / 4))
     readonly property size q16: Qt.size(Math.ceil(px.width / 16), Math.ceil(px.height / 16))
     Blur { id: b1; src: hdrTex; dir: Qt.vector2d(1 / bh.q4.width, 0) }
-    Tex { id: t1; sourceItem: b1; textureSize: bh.q4; format: ShaderEffectSource.RGBA16F; smooth: true }
+    Tex { id: t1; visible: bh.freeing > 0; sourceItem: b1; textureSize: bh.q4; format: ShaderEffectSource.RGBA16F; smooth: true }
     Blur { id: b2; src: t1; dir: Qt.vector2d(0, 1 / bh.q4.height) }
-    Tex { id: t2; sourceItem: b2; textureSize: bh.q4; format: ShaderEffectSource.RGBA16F; smooth: true }
+    Tex { id: t2; visible: bh.freeing > 0; sourceItem: b2; textureSize: bh.q4; format: ShaderEffectSource.RGBA16F; smooth: true }
     Blur { id: b3; src: t2; dir: Qt.vector2d(1 / bh.q16.width, 0) }
-    Tex { id: t3; sourceItem: b3; textureSize: bh.q16; format: ShaderEffectSource.RGBA16F; smooth: true }
+    Tex { id: t3; visible: bh.freeing > 0; sourceItem: b3; textureSize: bh.q16; format: ShaderEffectSource.RGBA16F; smooth: true }
     Blur { id: b4; src: t3; dir: Qt.vector2d(0, 1 / bh.q16.height) }
-    Tex { id: t4; sourceItem: b4; textureSize: bh.q16; format: ShaderEffectSource.RGBA16F; smooth: true }
+    Tex { id: t4; visible: bh.freeing > 0; sourceItem: b4; textureSize: bh.q16; format: ShaderEffectSource.RGBA16F; smooth: true }
 
     Rectangle { anchors.fill: parent; color: "black" }        // covers the pixels above until the picture is ready
     ShaderEffect {
@@ -307,5 +324,10 @@ Item {
         property var glowS: t2
         property var glowL: t4
         fragmentShader: "../shaders/final.frag.qsb"
+    }
+    Loader {
+        anchors.fill: parent
+        active: bh.lowMemory && bh.ready
+        Component.onCompleted: setSource("LowMemory.qml", { bh: bh })
     }
 }

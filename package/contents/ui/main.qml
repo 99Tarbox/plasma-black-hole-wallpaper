@@ -19,6 +19,7 @@ WallpaperItem {
         exposure: root.configuration.Exposure
         oledMode: root.configuration.OledMode
         oledSoft: root.configuration.OledSoft
+        lowMemory: root.configuration.LowMemory
         starVisit: root.configuration.StarVisit
         shiftX: root.configuration.ShiftX
         shiftY: root.configuration.ShiftY
