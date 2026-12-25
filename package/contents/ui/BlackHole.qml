@@ -13,6 +13,10 @@ Item {
     property real exposure: 1.0
     property bool oledMode: false
     property bool oledSoft: false
+    property bool starVisit: false
+    readonly property real starPeriod: 900     // M between visits; the first one starts soon after the wallpaper does
+    property real starClock: (time - 400 + starPeriod - 40) % starPeriod
+    property real starFrom: ((Math.floor((time - 400 + starPeriod - 40) / starPeriod) * 2.399963) + 2.2) % (2 * Math.PI)
     property real shiftX: 0
     property real shiftY: 0
     // quality: 0 = not chosen, 1 = high, 2 = medium, 3 = light
@@ -78,7 +82,7 @@ Item {
 
     // Nothing is 'live': static textures refresh when a setting or the size changes, the rest once per tick.
     // (Live chained textures would ask for extra frames and run at the full refresh rate.)
-    readonly property var staticKey: [px.width, px.height, a, inclination, roll, tanHalf, shiftX, shiftY, preset.aa]
+    readonly property var staticKey: [px.width, px.height, a, inclination, roll, tanHalf, shiftX, shiftY, preset.aa, starVisit]
     onStaticKeyChanged: redrawAll()
     onTimeChanged: redrawFrame()
     onTemperatureChanged: redrawFrame()
@@ -205,6 +209,7 @@ Item {
         property int aaEdge: bh.preset.edge
         property real row0: 0
         property real rows: res.y
+        property real inner: bh.starVisit && slot < 2 ? 1 : 0     // the third image is thinner than a pixel: leave it alone
         fragmentShader: "../shaders/trace.frag.qsb"
     }
     // the strips, side by side; each is drawn when it first becomes visible or is asked to update
@@ -260,6 +265,7 @@ Item {
         property real skyGain: 1.0
         property real oled: bh.oledMode ? (bh.oledSoft ? 2.0 : 1.0) : 0.0
         property real dbg: bh.dbg
+        property vector4d star: Qt.vector4d(bh.starClock, bh.starFrom, bh.starVisit ? 1 : 0, bh.fMax)
         property var hit0: tx0
         property var hit1: tx1
         property var hit2: tx2

@@ -15,6 +15,7 @@ Kirigami.FormLayout {
     property alias cfg_Speed: speed.value
     property alias cfg_Exposure: expo.value
     property alias cfg_OledMode: oled.checked
+    property alias cfg_StarVisit: star.checked
     property alias cfg_OledSoft: oledSoft.checked
     property alias cfg_ShiftX: sx.value
     property alias cfg_ShiftY: sy.value
@@ -40,6 +41,7 @@ Kirigami.FormLayout {
     QQC2.CheckBox { id: oled; text: "OLED mode (true black background)" }
     QQC2.CheckBox { id: oledSoft; enabled: oled.checked; text: "Softer: keep the glow and brighter clouds" }
     Slide { id: speed; Kirigami.FormData.label: "Speed:"; from: 0; to: 10; digits: 1 }
+    QQC2.CheckBox { id: star; text: "Visiting star: now and then one spirals in and is torn apart" }
     Slide { id: sx; Kirigami.FormData.label: "Move left / right:"; from: -0.8; to: 0.8; digits: 2 }
     Slide { id: sy; Kirigami.FormData.label: "Move down / up:"; from: -0.5; to: 0.5; digits: 2 }
     QQC2.ComboBox {

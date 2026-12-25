@@ -16,6 +16,7 @@ layout(std140,binding=0) uniform buf{
     int  aaEdge;      // the same on thin rings and edges
     float row0;       // this strip: first row, number of rows
     float rows;
+    float inner;      // 1 = also keep the zone between the disk and the horizon (for the visiting star)
 };
 // Kerr metric, ingoing Kerr-Schild coordinates: g = eta + f l l.
 // Light reaching the camera is traced as a FUTURE-directed ray in the time-reversed
@@ -52,6 +53,15 @@ float pageThorne(float r,float a){          // Page & Thorne 1974, eq. 15n, over
       -3.0*(x2-a)*(x2-a)/(x2*(x2-x1)*(x2-x3))*log((x-x2)/(x0-x2))
       -3.0*(x3-a)*(x3-a)/(x3*(x3-x1)*(x3-x2))*log((x-x3)/(x0-x3));
     return max(1.5*b/(x*x*(x*x*x-3.0*x+2.0*a)),0.0)/r;
+}
+// Energy, in its own frame, of light meeting gas that slid off the disk's inner edge and falls freely: it keeps
+// the energy and spin of the last stable orbit. kr = dr/dlambda of the traced (time-reversed) ray.
+float plunge(float r,float E,float Lz,float kr){
+    float s0=sqrt(rIn), i15=spin/(rIn*s0), q=1.0/sqrt(1.0-3.0/rIn+2.0*i15);
+    float E0=(1.0-2.0/rIn+i15)*q, L0=s0*(1.0-2.0*i15+spin*spin/(rIn*rIn))*q, a2=spin*spin, D=r*r-2.0*r+a2;
+    float ut=((r*r+a2+2.0*a2/r)*E0-2.0*spin/r*L0)/D, up=((1.0-2.0/r)*L0+2.0*spin/r*E0)/D, m=L0-spin*E0;
+    float ur=sqrt(max(E0*E0-1.0+2.0/r-(L0*L0-a2*(E0*E0-1.0))/(r*r)+2.0*m*m/(r*r*r),0.0));
+    return E*ut-Lz*up-r*r/D*kr*ur;
 }
 // returns: slot<3 -> (r, phi+Omega*delay, g*T/Tpeak, hit) ; slot 3 -> (direction, escaped)
 vec4 trace(vec2 uv){
@@ -95,12 +105,13 @@ vec4 trace(vec2 uv){
                 float s2=s*s,s3=s2*s;
                 vec2 c=(2.*s3-3.*s2+1.)*x.xy+(s3-2.*s2+s)*h*d1.xy+(3.*s2-2.*s3)*nx.xy+(s3-s2)*h*v1.xy;
                 float rc=sqrt(max(dot(c,c)-a*a,0.0));
-                if(rc<=rIn||rc>=rOut) return vec4(0);
+                if(rc>=rOut||rc<=(inner>0.5?rh*1.02:rIn)) return vec4(0);
                 // gas on circular Kerr orbits: exact Doppler + gravitational shift
                 float sq=rc*sqrt(rc), Om=1.0/(sq+spin);
                 float ut=(sq+spin)/sqrt(rc*rc*rc-3.0*rc*rc+2.0*spin*sq);
-                float g=1.0/(ut*(E-Om*Lz));
-                float T=pow(pageThorne(rc,spin)/fMax,0.25);
+                float g, T=1.0;                 // with inner on, only the shift g is stored
+                if(rc>rIn){ g=1.0/(ut*(E-Om*Lz)); if(inner<0.5) T=pow(pageThorne(rc,spin)/fMax,0.25); }
+                else { vec3 w=mix(d1,v1,s); g=1.0/max(plunge(rc,E,Lz,dot(c,w.xy)/rc),0.2); }
                 return vec4(rc,atan(c.y,c.x)+Om*(mix(t,nt,s)-camR),g*T,1.0);
             }
             cross_++;
@@ -115,23 +126,25 @@ vec4 trace(vec2 uv){
     }
     return vec4(0);
 }
+float spread;         // how much the radius varies within the pixel
 vec4 sampleGrid(vec2 px,int AA){
-    vec4 acc=vec4(0); float ref=0.0;
+    vec4 acc=vec4(0); float ref=0.0, lo=1e9, hi=0.0;
     for(int j=0;j<AA;j++)for(int i=0;i<AA;i++){
         vec2 q=(px+(vec2(i,j)+0.5)/float(AA))/res;
         vec2 uv=vec2(q.x*2.0-1.0,(1.0-2.0*q.y)*res.y/res.x)-shift;
         vec4 v=trace(uv);
         if(v.w>0.0){
             if(slot<3){ if(acc.w==0.0)ref=v.y; v.y=ref+mod(v.y-ref+3.14159265,6.2831853)-3.14159265; }
-            acc+=v;
+            acc+=v; lo=min(lo,v.x); hi=max(hi,v.x);
         }
     }
     if(acc.w>0.0) acc=vec4(slot<3?acc.xyz/acc.w:normalize(acc.xyz),acc.w/float(AA*AA));
+    spread=hi-lo;
     return acc;
 }
 void main(){
     vec2 px=floor(vec2(qt_TexCoord0.x*res.x,row0+qt_TexCoord0.y*rows));
     vec4 v=sampleGrid(px,aa);
-    if(v.w>0.0&&v.w<1.0) v=sampleGrid(px,aaEdge);  // thin rings and edges
+    if(v.w>0.0&&(v.w<1.0||(inner>0.5&&slot<3&&spread>0.6))) v=sampleGrid(px,aaEdge);  // thin rings and edges
     fragColor=v;
 }

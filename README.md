@@ -33,6 +33,11 @@ Contributed by [@wetpretzel2](https://github.com/wetpretzel2).
 
 Tick "Softer" under it to keep the glow and the brighter clouds, with true black in the emptier sky.
 
+### Visiting star
+Tick "Visiting star" and now and then a star spirals in, feeds a stream of gas into the black hole and is torn apart.
+At the default speed the first one shows up about half a minute after the start, takes about 6.5 minutes, and a new one
+comes every 10 minutes. Off by default. Switching it on or off redoes the start-up work, which takes a few seconds on weak graphics.
+
 ### Pausing to save power
 "Pause the animation when" in the same window has three choices (or untick it to never pause):
 - A full-screen window is on this monitor: keeps moving behind normal and maximized windows.
@@ -61,5 +66,8 @@ After an update, log out and in (or restart plasmashell) to load it.
 Real: Kerr light bending, shadow shape, disk images and photon ring, orbital speeds, Doppler and gravitational
 colour/brightness shifts, Page-Thorne temperature profile, light travel delay.
 Artistic: peak gas temperature (4800 K by default), gas texture (procedural, not a fluid simulation), starfield, glow.
+
+Visiting star: its orbital speed at each distance, the light bending, and the colour and dimming of gas on its final plunge
+are real. Its size and brightness, how fast it spirals in (greatly sped up), and the look of the stream and the break-up are artistic.
 
 License: GPL-2.0-or-later
