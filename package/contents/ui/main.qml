@@ -5,7 +5,7 @@ import org.kde.taskmanager as TaskManager
 WallpaperItem {
     id: root
     property bool covered: false
-    Component.onCompleted: console.warn("Black Hole wallpaper 1.6 loaded")
+    Component.onCompleted: console.warn("Black Hole wallpaper 1.7.1 loaded")
 
     Rectangle { anchors.fill: parent; color: "black" }
     BlackHole {
@@ -65,6 +65,9 @@ WallpaperItem {
         onVirtualDesktopChanged: check.restart()
         onActivityChanged: check.restart()
     }
+    Loader { id: peek; source: "ShowDesktop.qml" }
+    readonly property bool showingDesktop: peek.item ? peek.item.showing : false
+    onShowingDesktopChanged: check.restart()
     Timer {
         id: check
         interval: 250; running: true
@@ -73,7 +76,7 @@ WallpaperItem {
             // must be root.Screen: a Timer is not an Item, so a bare Screen here has no monitor
             const here = Qt.point(root.Screen.virtualX + root.Screen.width / 2, root.Screen.virtualY + root.Screen.height / 2)
             let c = false
-            for (let i = 0; i < tasks.count && !c; i++) {
+            for (let i = 0; i < tasks.count && !c && !root.showingDesktop; i++) {
                 const ix = tasks.makeModelIndex(i)
                 if (!tasks.data(ix, M.IsWindow) || tasks.data(ix, M.IsMinimized) || tasks.data(ix, M.IsHidden)) continue
                 const s = tasks.data(ix, M.ScreenGeometry)

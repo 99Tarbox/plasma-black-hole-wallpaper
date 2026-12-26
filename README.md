@@ -55,6 +55,8 @@ comes every 10 minutes. Off by default, and not available in low-memory mode. Sw
 - A maximized or full-screen window is on this monitor (default).
 - The desktop is not in focus: pauses on all monitors while you use any window, whatever its size.
 
+Showing the desktop with Meta+D starts it moving again, whichever you pick (since 1.7.1).
+
 ## Update / remove
     kpackagetool6 -t Plasma/Wallpaper -u package
     kpackagetool6 -t Plasma/Wallpaper -r local.blackhole
@@ -87,7 +89,8 @@ The code is in `web/`. `build_web.py` makes its shaders from `src/`, and `build_
   The same user runs the "Softer" OLED option and the visiting star on that monitor, a Samsung G9 OLED (32:9), and says
   version 1.5, which corrected the star size on ultrawides, made it a lot better there.
 - OLED mode was tested by its contributor on a Radeon RX 9070 XT and an Alienware AW2725D 1440p OLED (CachyOS, Wayland).
-- Intel graphics and other setups are untested. Reports are welcome under Issues.
+- Also reported working by a user on a laptop with built-in Intel graphics (Core Ultra 5 235U). Low-memory mode on Intel is untested.
+- Other setups are untested. Reports are welcome under Issues.
 - On High, roughly 1 GB or more of video memory at 1440p/4K. Medium, Light and low-memory mode need less.
 - If the shaders do not load on your Qt version, rebuild them: `./build.sh`
   (needs qt6-shadertools, python and numpy; edit the path to `qsb` if your distro puts it elsewhere).
