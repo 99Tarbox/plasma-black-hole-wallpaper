@@ -103,4 +103,9 @@ Artistic: peak gas temperature (4800 K by default), gas texture (procedural, not
 Visiting star: its orbital speed at each distance, the light bending, and the colour and dimming of gas on its final plunge
 are real. Its size and brightness, how fast it spirals in (greatly sped up), and the look of the stream and the break-up are artistic.
 
+How heavy are they? The picture itself works at any mass, but the star narrows it down. Its size and the distance where it tears apart
+fit a black hole of roughly 11,000 solar masses and a white dwarf of about 0.8 solar masses. This is an estimate: the star tears apart
+gradually, so about 6,000 to 15,000 and 0.5 to 1.2 would also fit. At 11,000 solar masses, the default speed is about 12 times slower than real life
+(apart from the star's fall, which is sped up as noted above).
+
 License: GPL-2.0-or-later
