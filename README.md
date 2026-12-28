@@ -5,6 +5,8 @@ It is computed live, not a video, so there is no loop point. Built with Claude (
 
 ![Screenshot](screenshot.jpg)
 
+**[Try it in your browser](https://99tarbox.github.io/plasma-black-hole-wallpaper/)** - nothing to install. It runs on your own graphics card and needs WebGL 2.
+
 **On Windows?** There is a [beta for Lively Wallpaper](#windows-beta), not yet tested on a real Windows PC.
 
 ## Install
