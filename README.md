@@ -66,7 +66,7 @@ Showing the desktop with Meta+D starts it moving again, whichever you pick (sinc
 After an update, log out and in (or restart plasmashell) to load it.
 
 ## Windows (beta)
-**One user reports it runs fine on Windows 10.** Windows 11 has no reports yet. This is a web version of the same wallpaper, for use with
+**One user reports it runs fine on Windows 10**, in Lively on High with the visiting star on, with a 12 GB graphics card. Windows 11 has no reports yet. This is a web version of the same wallpaper, for use with
 [Lively Wallpaper](https://github.com/rocksdanister/lively), a free, open-source app. It uses the same drawing code.
 
 1. Install Lively Wallpaper.
