@@ -7,7 +7,7 @@ It is computed live, not a video, so there is no loop point. Built with Claude (
 
 **[Try it in your browser](https://99tarbox.github.io/plasma-black-hole-wallpaper/)** - nothing to install. It runs on your own graphics card and needs WebGL 2.
 
-**On Windows?** There is a [beta for Lively Wallpaper](#windows-beta), not yet tested on a real Windows PC.
+**On Windows?** There is a [beta for Lively Wallpaper](#windows-beta). One user reports it working on Windows 10.
 
 ## Install
 Download `black-hole-wallpaper.zip` from the Releases page (or clone this repository), unzip it, and in that folder run:
@@ -66,7 +66,7 @@ Showing the desktop with Meta+D starts it moving again, whichever you pick (sinc
 After an update, log out and in (or restart plasmashell) to load it.
 
 ## Windows (beta)
-**Untested on real Windows so far.** This is a web version of the same wallpaper, for use with
+**One user reports it runs fine on Windows 10.** Windows 11 has no reports yet. This is a web version of the same wallpaper, for use with
 [Lively Wallpaper](https://github.com/rocksdanister/lively), a free, open-source app. It uses the same drawing code.
 
 1. Install Lively Wallpaper.
@@ -76,8 +76,8 @@ After an update, log out and in (or restart plasmashell) to load it.
 The settings are in Lively's own menu for the wallpaper, and Lively decides when to pause it. Quality is chosen by a quick speed test;
 if it is too heavy, set it to Light.
 
-What was tested, on Linux: the picture matches the Plasma version (at least 99.9% of pixels identical), and it ran correctly in a Windows build of
-Chromium using Direct3D 11 under Wine. Lively itself, real Windows graphics drivers and Intel graphics were not tested.
+What I tested myself, on Linux only: the picture matches the Plasma version (at least 99.9% of pixels identical), and it ran correctly in a Windows build of
+Chromium using Direct3D 11 under Wine. I have not tested Lively itself or real Windows graphics drivers, and there are no reports yet for Intel graphics on Windows.
 If you try it, please open an issue and say which graphics card you have and whether it worked.
 
 The code is in `web/`. `build_web.py` makes its shaders from `src/`, and `build_lively.py` packs the zip (needs python and node).
